@@ -1,0 +1,691 @@
+<odoo>
+
+<!--    <template id="portal_my_quotations_inherit" inherit_id="sale.portal_my_orders">-->
+<!--        <xpath expr="//t[@t-call='portal.portal_searchbar']" position="after">-->
+<!--            <div class="mb-3 text-end">-->
+<!--                &lt;!&ndash; Trigger modal &ndash;&gt;-->
+<!--                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#saleCreateModal">-->
+<!--                    <i class="fa fa-plus"/> Create Quotation-->
+<!--                </button>-->
+<!--            </div>-->
+
+<!--            &lt;!&ndash; Modal &ndash;&gt;-->
+<!--            <div class="modal fade" id="saleCreateModal" tabindex="-1" aria-labelledby="saleCreateModalLabel" aria-hidden="true">-->
+<!--                <div class="modal-dialog modal-lg">-->
+<!--                    <div class="modal-content">-->
+<!--                        <form action="/my/sale/create/submit" method="post">-->
+<!--                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>-->
+<!--                            <div class="modal-header">-->
+<!--                                <h5 class="modal-title" id="saleCreateModalLabel">Create Quotation</h5>-->
+<!--                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>-->
+<!--                            </div>-->
+<!--                            <div class="modal-body">-->
+
+<!--                                &lt;!&ndash; Customer &ndash;&gt;-->
+<!--                                <div class="mb-3">-->
+<!--                                    <label class="form-label">Customer</label>-->
+<!--                                    <select name="partner_id" class="form-select" required="1">-->
+<!--                                        <t t-foreach="customers" t-as="cust">-->
+<!--                                            <option t-att-value="cust.id">-->
+<!--                                                <t t-esc="cust.name"/>-->
+<!--                                            </option>-->
+<!--                                        </t>-->
+<!--                                    </select>-->
+<!--                                </div>-->
+
+<!--                                &lt;!&ndash; Reference &ndash;&gt;-->
+<!--                                <div class="mb-3">-->
+<!--                                    <label class="form-label">Reference</label>-->
+<!--                                    <input type="text" class="form-control" name="client_order_ref"/>-->
+<!--                                </div>-->
+
+<!--                                &lt;!&ndash; Order Date &ndash;&gt;-->
+<!--                                <div class="mb-3">-->
+<!--                                    <label class="form-label">Order Date</label>-->
+<!--                                    <input type="date" class="form-control" name="date_order"/>-->
+<!--                                </div>-->
+
+<!--                                &lt;!&ndash; Product &ndash;&gt;-->
+<!--                                <div class="mb-3">-->
+<!--                                    <label class="form-label">Product</label>-->
+<!--                                    <select name="product_id" class="form-select" required="1">-->
+<!--                                        <t t-foreach="products" t-as="product">-->
+<!--                                            <option t-att-value="product.id">-->
+<!--                                                <t t-esc="product.display_name"/>-->
+<!--                                            </option>-->
+<!--                                        </t>-->
+<!--                                    </select>-->
+<!--                                </div>-->
+
+<!--                                &lt;!&ndash; UoM &ndash;&gt;-->
+<!--                                <div class="mb-3">-->
+<!--                                    <label class="form-label">Unit of Measure</label>-->
+<!--                                    <select name="uom_id" class="form-select" required="1">-->
+<!--                                        <t t-foreach="uoms" t-as="u">-->
+<!--                                            <option t-att-value="u.id">-->
+<!--                                                <t t-esc="u.name"/>-->
+<!--                                            </option>-->
+<!--                                        </t>-->
+<!--                                    </select>-->
+<!--                                </div>-->
+
+<!--                                &lt;!&ndash; Quantity &ndash;&gt;-->
+<!--                                <div class="mb-3">-->
+<!--                                    <label class="form-label">Quantity</label>-->
+<!--                                    <input type="number" name="product_uom_qty" value="1" class="form-control" step="0.01" min="1"/>-->
+<!--                                </div>-->
+
+<!--                                &lt;!&ndash; Price &ndash;&gt;-->
+<!--                                <div class="mb-3">-->
+<!--                                    <label class="form-label">Unit Price</label>-->
+<!--                                    <input type="number" name="price_unit" value="0.0" class="form-control" step="0.01"/>-->
+<!--                                </div>-->
+
+<!--                            </div>-->
+<!--                            <div class="modal-footer">-->
+<!--                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>-->
+<!--                                <button type="submit" class="btn btn-primary">Create</button>-->
+<!--                            </div>-->
+<!--                        </form>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </xpath>-->
+<!--    </template>-->
+
+
+    <template id="portal_my_quotations_inherit" inherit_id="sale.portal_my_orders">
+        <xpath expr="//t[@t-call='portal.portal_searchbar']" position="after">
+            <div class="mb-3 text-end">
+                <!-- Trigger modal -->
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#saleCreateModal">
+                    <i class="fa fa-plus"/> Create Quotation
+                </button>
+            </div>
+
+            <!-- Modal -->
+            <div class="modal fade" id="saleCreateModal" tabindex="-1" aria-labelledby="saleCreateModalLabel" aria-hidden="true">
+              <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                  <form action="/my/sale/create/submit" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="modal-header">
+                      <h5 class="modal-title" id="saleCreateModalLabel">Create Quotation</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/>
+                    </div>
+
+                    <div class="modal-body">
+
+                      <!-- Customer -->
+                      <div class="mb-3">
+                        <label class="form-label">Customer</label>
+                        <select name="partner_id" class="form-control o_select2">
+                          <t t-foreach="customers" t-as="customer">
+                            <option t-att-value="customer.id"><t t-esc="customer.display_name"/></option>
+                          </t>
+                        </select>
+                      </div>
+
+                      <div class="mb-3">
+                        <label class="form-label">Reference</label>
+                        <input type="text" class="form-control" name="client_order_ref"/>
+                      </div>
+
+                      <div class="mb-3">
+                        <label class="form-label">Order Date</label>
+                        <input type="datetime-local" class="form-control" id="date_order" name="date_order"/>
+                      </div>
+
+                      <h6>Order Lines</h6>
+                      <table class="table table-bordered" id="orderLinesTable">
+                        <thead>
+                          <tr>
+                            <th>Product</th>
+<!--                            <th>UoM</th>-->
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th class="col-action"/>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr class="order-line">
+                            <td>
+                              <!-- Use product.product -->
+                              <select name="product_id[]" class="form-control o_select2">
+                                <t t-foreach="products" t-as="product">
+                                  <option t-att-value="product.id"><t t-esc="product.display_name"/></option>
+                                </t>
+                              </select>
+                            </td>
+<!--                            <td>-->
+<!--                              <select name="uom_id[]" class="form-control o_select2">-->
+<!--                                <t t-foreach="uoms" t-as="uom">-->
+<!--                                  <option t-att-value="uom.id"><t t-esc="uom.name"/></option>-->
+<!--                                </t>-->
+<!--                              </select>-->
+<!--                            </td>-->
+                            <td><input type="number" name="product_uom_qty[]" class="form-control" value="1"/></td>
+                            <td><input type="number" name="price_unit[]" class="form-control" step="0.01"/></td>
+                            <td class="col-action"><button type="button" class="btn btn-danger btn-sm remove-line">X</button></td>
+                          </tr>
+                        </tbody>
+                      </table>
+                      <button type="button" class="btn btn-secondary btn-sm" id="add-line-btn">+ Add Line</button>
+                    </div>
+
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                      <button type="submit" class="btn btn-primary">Create</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- JS for dynamic lines -->
+<!--            <script>-->
+<!--                document.addEventListener("DOMContentLoaded", function () {-->
+<!--                    const addBtn = document.getElementById("addLineBtn");-->
+<!--                    const container = document.getElementById("order-lines-container");-->
+
+<!--                    // Initialize Select2 on page load-->
+<!--                    function initSelect2(scope) {-->
+<!--                        scope = scope || document;-->
+<!--                        if (window.jQuery &amp;&amp; $.fn.select2) {-->
+<!--                            $(scope).find('select.o_select2').select2({-->
+<!--                                width: '100%',-->
+<!--                                placeholder: "Search...",-->
+<!--                                allowClear: true-->
+<!--                            });-->
+<!--                        }-->
+<!--                    }-->
+<!--                    initSelect2();-->
+
+<!--                    // Add line-->
+<!--                    addBtn.addEventListener("click", function () {-->
+<!--                        let lastLine = container.querySelector(".order-line:last-child");-->
+<!--                        let newLine = lastLine.cloneNode(true);-->
+
+<!--                        // Reset values-->
+<!--                        newLine.querySelectorAll("input").forEach(input => input.value = "");-->
+<!--                        newLine.querySelectorAll("select").forEach(select => {-->
+<!--                            select.value = "";-->
+<!--                            // destroy select2 if already initialized-->
+<!--                            if ($(select).hasClass("select2-hidden-accessible")) {-->
+<!--                                $(select).select2("destroy");-->
+<!--                            }-->
+<!--                        });-->
+
+<!--                        container.appendChild(newLine);-->
+<!--                        initSelect2(newLine);-->
+<!--                    });-->
+
+<!--                    // Remove line-->
+<!--                    container.addEventListener("click", function (e) {-->
+<!--                        if (e.target.classList.contains("remove-line")) {-->
+<!--                            if (container.querySelectorAll(".order-line").length > 1) {-->
+<!--                                e.target.closest(".order-line").remove();-->
+<!--                            }-->
+<!--                        }-->
+<!--                    });-->
+<!--                });-->
+<!--            </script>-->
+<!--            b-->
+        </xpath>
+    </template>
+
+<!--<template id="portal_my_quotations_inherit" inherit_id="sale.portal_my_orders">-->
+<!--        <xpath expr="//t[@t-call='portal.portal_searchbar']" position="after">-->
+<!--            <div class="mb-3 text-end">-->
+<!--                &lt;!&ndash; Trigger modal &ndash;&gt;-->
+<!--                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#saleCreateModal">-->
+<!--                    <i class="fa fa-plus"/> Create Quotation-->
+<!--                </button>-->
+<!--            </div>-->
+
+<!--            &lt;!&ndash; Modal &ndash;&gt;-->
+<!--            <div class="modal fade" id="saleCreateModal" tabindex="-1" aria-labelledby="saleCreateModalLabel" aria-hidden="true">-->
+<!--              <div class="modal-dialog modal-xl">-->
+<!--                <div class="modal-content">-->
+<!--                  <form action="/my/sale/create/submit" method="post">-->
+<!--                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>-->
+<!--                    <div class="modal-header">-->
+<!--                      <h5 class="modal-title" id="saleCreateModalLabel">Create Quotation</h5>-->
+<!--                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"/>-->
+<!--                    </div>-->
+
+<!--                    <div class="modal-body">-->
+<!--                      &lt;!&ndash; Include Select2 CSS and JS &ndash;&gt;-->
+<!--                      <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />-->
+<!--                      <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>-->
+<!--                      <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>-->
+
+<!--                      &lt;!&ndash; Customer &ndash;&gt;-->
+<!--                      <div class="mb-3">-->
+<!--                        <label class="form-label">Customer *</label>-->
+<!--                        <select name="partner_id" class="form-select customer-select" style="width: 100%;" required="">-->
+<!--                          <option value="">Select Customer...</option>-->
+<!--                        </select>-->
+<!--                      </div>-->
+
+<!--                      <div class="mb-3">-->
+<!--                        <label class="form-label">Reference</label>-->
+<!--                        <input type="text" class="form-control" name="client_order_ref"/>-->
+<!--                      </div>-->
+
+<!--                      <div class="mb-3">-->
+<!--                        <label class="form-label">Order Date</label>-->
+<!--                        <input type="datetime-local" class="form-control" name="date_order"/>-->
+<!--                      </div>-->
+
+<!--                      <h6>Order Lines</h6>-->
+<!--                      <div class="table-responsive">-->
+<!--                        <table class="table table-bordered" id="orderLinesTable">-->
+<!--                          <thead>-->
+<!--                            <tr>-->
+<!--                              <th style="width: 40%;">Product *</th>-->
+<!--                              <th style="width: 15%;">UoM</th>-->
+<!--                              <th style="width: 15%;">Quantity</th>-->
+<!--                              <th style="width: 15%;">Unit Price</th>-->
+<!--                              <th style="width: 10%;" class="text-center">Action</th>-->
+<!--                            </tr>-->
+<!--                          </thead>-->
+<!--                          <tbody>-->
+<!--                            <tr class="order-line">-->
+<!--                              <td>-->
+<!--                                <select name="product_id[]" class="form-select product-select" style="width: 100%;" required="">-->
+<!--                                  <option value="">Search and select product...</option>-->
+<!--                                </select>-->
+<!--&lt;!&ndash;                              <select name="product_id[]" class="form-select">&ndash;&gt;-->
+<!--&lt;!&ndash;                                <t t-foreach="products" t-as="product">&ndash;&gt;-->
+<!--&lt;!&ndash;                                  <option t-att-value="product.id"><t t-esc="product.display_name"/></option>&ndash;&gt;-->
+<!--&lt;!&ndash;                                </t>&ndash;&gt;-->
+<!--&lt;!&ndash;                              </select>&ndash;&gt;-->
+<!--                              </td>-->
+<!--                              <td>-->
+<!--                                <select name="uom_id[]" class="form-select uom-select" style="width: 100%;">-->
+<!--                                  <option value="">Select UoM...</option>-->
+<!--                                </select>-->
+<!--                              </td>-->
+<!--                              <td>-->
+<!--                                <input type="number" name="product_uom_qty[]" class="form-control quantity-input" value="1" min="0" step="0.01" required=""/>-->
+<!--                              </td>-->
+<!--                              <td>-->
+<!--                                <input type="number" name="price_unit[]" class="form-control price-input" step="0.01" min="0" placeholder="0.00"/>-->
+<!--                              </td>-->
+<!--                              <td class="text-center">-->
+<!--                                <button type="button" class="btn btn-danger btn-sm remove-line" title="Remove Line">-->
+<!--                                  <i class="fa fa-trash"></i>-->
+<!--                                </button>-->
+<!--                              </td>-->
+<!--                            </tr>-->
+<!--                          </tbody>-->
+<!--                        </table>-->
+<!--                      </div>-->
+<!--                      <button type="button" class="btn btn-secondary btn-sm" id="addLineBtn">-->
+<!--                        <i class="fa fa-plus"></i> Add Line-->
+<!--                      </button>-->
+<!--                    </div>-->
+
+<!--                    <div class="modal-footer">-->
+<!--                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>-->
+<!--                      <button type="submit" class="btn btn-primary">Create Quotation</button>-->
+<!--                    </div>-->
+<!--                  </form>-->
+<!--                </div>-->
+<!--              </div>-->
+<!--            </div>-->
+
+<!--            &lt;!&ndash; Custom CSS for better styling &ndash;&gt;-->
+<!--            <style>-->
+<!--                .select2-container {-->
+<!--                    width: 100% !important;-->
+<!--                }-->
+
+<!--                .select2-selection {-->
+<!--                    height: 38px !important;-->
+<!--                    padding: 6px 12px !important;-->
+<!--                    border: 1px solid #ced4da !important;-->
+<!--                    border-radius: 0.375rem !important;-->
+<!--                }-->
+
+<!--                .select2-selection__rendered {-->
+<!--                    line-height: 24px !important;-->
+<!--                    padding: 0 !important;-->
+<!--                }-->
+
+<!--                .select2-selection__arrow {-->
+<!--                    height: 36px !important;-->
+<!--                }-->
+
+<!--                .select2-dropdown {-->
+<!--                    border: 1px solid #ced4da !important;-->
+<!--                    border-radius: 0.375rem !important;-->
+<!--                }-->
+
+<!--                .select2-results__option {-->
+<!--                    padding: 8px 12px !important;-->
+<!--                }-->
+
+<!--                .select2-results__option&#45;&#45;highlighted {-->
+<!--                    background-color: #0d6efd !important;-->
+<!--                }-->
+
+<!--                .order-line {-->
+<!--                    vertical-align: middle;-->
+<!--                }-->
+
+<!--                #orderLinesTable td {-->
+<!--                    vertical-align: middle;-->
+<!--                }-->
+
+<!--                .loading-spinner {-->
+<!--                    display: inline-block;-->
+<!--                    width: 16px;-->
+<!--                    height: 16px;-->
+<!--                    border: 2px solid #f3f3f3;-->
+<!--                    border-top: 2px solid #0d6efd;-->
+<!--                    border-radius: 50%;-->
+<!--                    animation: spin 1s linear infinite;-->
+<!--                    margin-right: 8px;-->
+<!--                }-->
+
+<!--                @keyframes spin {-->
+<!--                    0% { transform: rotate(0deg); }-->
+<!--                    100% { transform: rotate(360deg); }-->
+<!--                }-->
+<!--            </style>-->
+
+<!--            &lt;!&ndash; Enhanced JavaScript with Select2 AJAX &ndash;&gt;-->
+<!--            <script>-->
+<!--                $(document).ready(function() {-->
+<!--                    let lineCounter = 1;-->
+
+<!--                    // CSRF Token for AJAX requests-->
+<!--                    const csrfToken = $('input[name="csrf_token"]').val();-->
+
+<!--                    // Initialize Customer Select2 with AJAX-->
+<!--                    function initCustomerSelect() {-->
+<!--                        $('.customer-select').select2({-->
+<!--                            placeholder: 'Search customers...',-->
+<!--                            allowClear: true,-->
+<!--                            minimumInputLength: 0,-->
+<!--                            ajax: {-->
+<!--                                url: '/my/search/partner',-->
+<!--                                type: 'POST',-->
+<!--                                dataType: 'json',-->
+<!--                                delay: 250,-->
+<!--                                contentType: 'application/json',-->
+<!--                                data: function(params) {-->
+<!--                                    return JSON.stringify({-->
+<!--                                        jsonrpc: '2.0',-->
+<!--                                        method: 'call',-->
+<!--                                        params: {-->
+<!--                                            q: params.term || '',-->
+<!--                                            limit: 100-->
+<!--                                        }-->
+<!--                                    });-->
+<!--                                },-->
+<!--                                processResults: function(data) {-->
+<!--                                    if (data.result) {-->
+<!--                                        return {-->
+<!--                                            results: data.result.map(function(item) {-->
+<!--                                                return {-->
+<!--                                                    id: item.id,-->
+<!--                                                    text: item.name-->
+<!--                                                };-->
+<!--                                            })-->
+<!--                                        };-->
+<!--                                    }-->
+<!--                                    return { results: [] };-->
+<!--                                },-->
+<!--                                cache: true-->
+<!--                            }-->
+<!--                        });-->
+<!--                    }-->
+
+
+<!--                    // Initialize Product Select2 with AJAX-->
+<!--                    function initProductSelect(element) {-->
+<!--                        $(element).select2({-->
+<!--                            placeholder: 'Search products...',-->
+<!--                            allowClear: true,-->
+<!--                            minimumInputLength: 0,-->
+<!--                            ajax: {-->
+<!--                                url: '/my/search/product',-->
+<!--                                type: 'POST',-->
+<!--                                dataType: 'json',-->
+<!--                                delay: 250,-->
+<!--                                contentType: 'application/json',-->
+<!--                                data: function(params) {-->
+<!--                                    return JSON.stringify({-->
+<!--                                        jsonrpc: '2.0',-->
+<!--                                        method: 'call',-->
+<!--                                        params: {-->
+<!--                                            q: params.term || '',-->
+<!--                                            limit: 100-->
+<!--                                        }-->
+<!--                                    });-->
+<!--                                },-->
+<!--                                processResults: function(data) {-->
+<!--                                    if (data.result) {-->
+<!--                                        return {-->
+<!--                                            results: data.result.map(function(item) {-->
+<!--                                                return {-->
+<!--                                                    id: item.id,-->
+<!--                                                    text: item.name-->
+<!--                                                };-->
+<!--                                            })-->
+<!--                                        };-->
+<!--                                    }-->
+<!--                                    return { results: [] };-->
+<!--                                },-->
+<!--                                cache: true-->
+<!--                            }-->
+<!--                        });-->
+
+<!--                        // Handle product selection to auto-fill UoM and price-->
+<!--                        $(element).on('select2:select', function(e) {-->
+<!--                            const productId = e.params.data.id;-->
+<!--                            const row = $(this).closest('.order-line');-->
+
+<!--                            // Auto-load UoM for selected product-->
+<!--                            loadProductUoM(productId, row);-->
+
+<!--                            // Auto-load price for selected product-->
+<!--                            loadProductPrice(productId, row);-->
+<!--                        });-->
+<!--                    }-->
+
+<!--                    // Initialize UoM Select2 with AJAX-->
+<!--                    function initUoMSelect(element) {-->
+<!--                        $(element).select2({-->
+<!--                            placeholder: 'Search UoM...',-->
+<!--                            allowClear: true,-->
+<!--                            minimumInputLength: 0,-->
+<!--                            ajax: {-->
+<!--                                url: '/my/search/uom',-->
+<!--                                type: 'POST',-->
+<!--                                dataType: 'json',-->
+<!--                                delay: 250,-->
+<!--                                contentType: 'application/json',-->
+<!--                                data: function(params) {-->
+<!--                                    return JSON.stringify({-->
+<!--                                        jsonrpc: '2.0',-->
+<!--                                        method: 'call',-->
+<!--                                        params: {-->
+<!--                                            q: params.term || '',-->
+<!--                                            limit: 20-->
+<!--                                        }-->
+<!--                                    });-->
+<!--                                },-->
+<!--                                processResults: function(data) {-->
+<!--                                    if (data.result) {-->
+<!--                                        return {-->
+<!--                                            results: data.result.map(function(item) {-->
+<!--                                                return {-->
+<!--                                                    id: item.id,-->
+<!--                                                    text: item.name-->
+<!--                                                };-->
+<!--                                            })-->
+<!--                                        };-->
+<!--                                    }-->
+<!--                                    return { results: [] };-->
+<!--                                },-->
+<!--                                cache: true-->
+<!--                            }-->
+<!--                        });-->
+<!--                    }-->
+
+<!--                    // Load product's default UoM-->
+<!--                    function loadProductUoM(productId, row) {-->
+<!--                        $.ajax({-->
+<!--                            url: '/my/product/details',-->
+<!--                            type: 'POST',-->
+<!--                            dataType: 'json',-->
+<!--                            contentType: 'application/json',-->
+<!--                            data: JSON.stringify({-->
+<!--                                jsonrpc: '2.0',-->
+<!--                                method: 'call',-->
+<!--                                params: {-->
+<!--                                    product_id: productId-->
+<!--                                }-->
+<!--                            }),-->
+<!--                            success: function(data) {-->
+<!--                                if (data.result &amp; data.result.uom_id) {-->
+<!--                                    const uomSelect = row.find('.uom-select');-->
+<!--                                    const newOption = new Option(data.result.uom_name, data.result.uom_id, true, true);-->
+<!--                                    uomSelect.append(newOption).trigger('change');-->
+<!--                                }-->
+<!--                            }-->
+<!--                        });-->
+<!--                    }-->
+
+<!--                    // Load product's sale price-->
+<!--                    function loadProductPrice(productId, row) {-->
+<!--                        $.ajax({-->
+<!--                            url: '/my/product/details',-->
+<!--                            type: 'POST',-->
+<!--                            dataType: 'json',-->
+<!--                            contentType: 'application/json',-->
+<!--                            data: JSON.stringify({-->
+<!--                                jsonrpc: '2.0',-->
+<!--                                method: 'call',-->
+<!--                                params: {-->
+<!--                                    product_id: productId-->
+<!--                                }-->
+<!--                            }),-->
+<!--                            success: function(data) {-->
+<!--                                if (data.result &amp; data.result.price) {-->
+<!--                                    row.find('.price-input').val(data.result.price.toFixed(2));-->
+<!--                                }-->
+<!--                            }-->
+<!--                        });-->
+<!--                    }-->
+
+<!--                    // Initialize all select elements on page load-->
+<!--                    function initializeAllSelects() {-->
+<!--                        initCustomerSelect();-->
+<!--                        $('.product-select').each(function() {-->
+<!--                            initProductSelect(this);-->
+<!--                        });-->
+<!--                        $('.uom-select').each(function() {-->
+<!--                            initUoMSelect(this);-->
+<!--                        });-->
+<!--                    }-->
+
+<!--                    // Add new line functionality-->
+<!--                    $('#addLineBtn').on('click', function() {-->
+<!--                        lineCounter++;-->
+<!--                        const newRow = $('.order-line:first').clone();-->
+
+<!--                        // Clear values-->
+<!--                        newRow.find('select').each(function() {-->
+<!--                            if ($(this).hasClass('select2-hidden-accessible')) {-->
+<!--                                $(this).select2('destroy');-->
+<!--                            }-->
+<!--                            $(this).empty().append('<option value="">Select...</option>');-->
+<!--                        });-->
+
+<!--                        newRow.find('input').val('');-->
+<!--                        newRow.find('.quantity-input').val('1');-->
+
+<!--                        // Append to table-->
+<!--                        $('#orderLinesTable tbody').append(newRow);-->
+
+<!--                        // Initialize Select2 for new row-->
+<!--                        initProductSelect(newRow.find('.product-select'));-->
+<!--                        initUoMSelect(newRow.find('.uom-select'));-->
+<!--                    });-->
+
+<!--                    // Remove line functionality-->
+<!--                    $(document).on('click', '.remove-line', function() {-->
+<!--                        const tbody = $('#orderLinesTable tbody');-->
+<!--                        if (tbody.find('tr').length > 1) {-->
+<!--                            const row = $(this).closest('tr');-->
+<!--                            // Destroy Select2 instances-->
+<!--                            row.find('select').each(function() {-->
+<!--                                if ($(this).hasClass('select2-hidden-accessible')) {-->
+<!--                                    $(this).select2('destroy');-->
+<!--                                }-->
+<!--                            });-->
+<!--                            row.remove();-->
+<!--                        } else {-->
+<!--                            alert('At least one line is required.');-->
+<!--                        }-->
+<!--                    });-->
+
+<!--                    // Form validation-->
+<!--                    $('form').on('submit', function(e) {-->
+<!--                        let valid = true;-->
+<!--                        let errorMessage = '';-->
+
+<!--                        // Check customer selection-->
+<!--                        if (!$('.customer-select').val()) {-->
+<!--                            valid = false;-->
+<!--                            errorMessage += '• Please select a customer\n';-->
+<!--                        }-->
+
+<!--                        // Check product selections-->
+<!--                        let hasValidProducts = false;-->
+<!--                        $('.product-select').each(function() {-->
+<!--                            if ($(this).val()) {-->
+<!--                                hasValidProducts = true;-->
+<!--                            }-->
+<!--                        });-->
+
+<!--                        if (!hasValidProducts) {-->
+<!--                            valid = false;-->
+<!--                            errorMessage += '• Please select at least one product\n';-->
+<!--                        }-->
+
+<!--                        // Check quantities-->
+<!--                        $('.quantity-input').each(function() {-->
+<!--                            const row = $(this).closest('.order-line');-->
+<!--                            const productSelected = row.find('.product-select').val();-->
+<!--                            if (productSelected &amp; (!$(this).val() || parseFloat($(this).val()) &lt;= 0)) {-->
+<!--                                valid = false;-->
+<!--                                errorMessage += '• Please enter valid quantities for all products\n';-->
+<!--                                return false;-->
+<!--                            }-->
+<!--                        });-->
+
+<!--                        if (!valid) {-->
+<!--                            e.preventDefault();-->
+<!--                            alert('Please fix the following errors:\n\n' + errorMessage);-->
+<!--                            return false;-->
+<!--                        }-->
+<!--                    });-->
+
+<!--                    // Initialize when modal is shown-->
+<!--                    $('#saleCreateModal').on('shown.bs.modal', function() {-->
+<!--                        initializeAllSelects();-->
+<!--                    });-->
+
+<!--                    // Initialize immediately if modal is already visible-->
+<!--                    initializeAllSelects();-->
+<!--                });-->
+<!--            </script>-->
+<!--        </xpath>-->
+<!--    </template>-->
+</odoo>

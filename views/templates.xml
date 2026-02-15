@@ -1,0 +1,157 @@
+<odoo>
+<!--    <template id="portal_my_orders_inherit" inherit_id="sale.portal_my_orders">-->
+<!--&lt;!&ndash;        <xpath expr="//t[@t-call='portal.portal_layout']" position="inside">&ndash;&gt;-->
+<!--&lt;!&ndash;            <t t-if="request.env.user.has_group('base.group_user')">&ndash;&gt;-->
+<!--&lt;!&ndash;                <a class="btn btn-primary mb-3" href="/my/order/create">Create Sales Order</a>&ndash;&gt;-->
+<!--&lt;!&ndash;            </t>&ndash;&gt;-->
+<!--&lt;!&ndash;        </xpath>&ndash;&gt;-->
+<!--        <xpath expr="//t[@t-call='portal.portal_searchbar']" position="after">-->
+<!--            <t t-if="request.env.user.has_group('base.group_user')">-->
+<!--                <a class="btn btn-primary mb-3" href="/my/order/create">Create Sales Order</a>-->
+<!--            </t>-->
+<!--        </xpath>-->
+<!--        <xpath expr="//thead/tr" position="inside">-->
+<!--            <th class="text-center">Status</th>-->
+<!--        </xpath>-->
+
+<!--        <xpath expr="//t[@t-foreach='orders']/tr" position="inside">-->
+<!--            <td class="text-center">-->
+<!--&lt;!&ndash;                <span class="badge bg-secondary" t-out="dict(order._fields['state'].selection).get(order.state)"/>&ndash;&gt;-->
+<!--                <t t-set="state_label" t-value="dict(order._fields['state'].selection).get(order.state)"/>-->
+<!--                <t t-set="state_class">-->
+<!--                    <t t-if="order.state == 'draft'">bg-info</t>-->
+<!--                    <t t-elif="order.state == 'sent'">bg-primary</t>-->
+<!--                    <t t-elif="order.state == 'sale'">bg-success</t>-->
+<!--                    <t t-elif="order.state == 'done'">bg-info</t>-->
+<!--                    <t t-elif="order.state == 'cancel'">bg-danger</t>-->
+<!--                    <t t-else="">bg-secondary</t>-->
+<!--                </t>-->
+
+<!--                <span class="badge" t-att-class="state_class">-->
+<!--                    <t t-esc="state_label"/>-->
+<!--                </span>-->
+<!--            </td>-->
+<!--        </xpath>-->
+
+<!--        &lt;!&ndash; Add pager at bottom &ndash;&gt;-->
+<!--&lt;!&ndash;        <xpath expr="//t[@t-if='orders']" position="after">&ndash;&gt;-->
+<!--&lt;!&ndash;            <t t-call="portal.portal_table"/>&ndash;&gt;-->
+<!--&lt;!&ndash;        </xpath>&ndash;&gt;-->
+<!--    </template>-->
+
+    <template id="portal_my_orders_inherit" inherit_id="sale.portal_my_orders">
+
+        <!-- Add Create button -->
+        <xpath expr="//t[@t-call='portal.portal_searchbar']" position="after">
+            <t t-if="request.env.user.has_group('base.group_user')">
+                <a class="btn btn-primary mb-3" href="/my/order/create">Create Sales Order</a>
+            </t>
+        </xpath>
+
+        <!-- Add Status column header -->
+        <xpath expr="//thead/tr" position="inside">
+            <th class="text-center">Status</th>
+        </xpath>
+
+        <!-- Add Status column data -->
+        <xpath expr="//t[@t-foreach='orders']/tr" position="inside">
+            <td class="text-center">
+                <t t-set="state_label" t-value="dict(order._fields['state'].selection).get(order.state)"/>
+                <t t-set="state_class">
+                    <t t-if="order.state == 'draft'">bg-info</t>
+                    <t t-elif="order.state == 'sent'">bg-primary</t>
+                    <t t-elif="order.state == 'sale'">bg-success</t>
+                    <t t-elif="order.state == 'done'">bg-info</t>
+                    <t t-elif="order.state == 'cancel'">bg-danger</t>
+                    <t t-else="">bg-secondary</t>
+                </t>
+                <span class="badge" t-att-class="state_class">
+                    <t t-esc="state_label"/>
+                </span>
+            </td>
+        </xpath>
+
+    </template>
+
+    <template id="create_sale_order_form_views" name="Create Sale Order">
+        <t t-call="portal.portal_layout">
+            <div class="container mt-4">
+                <h2 class="text-center mb-4">Create Sales Order</h2>
+                <form action="/my/sale_order/submit" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+
+                    <!-- Customer Selection -->
+                    <div class="form-group row">
+                        <div class="col-md-4">
+                            <label for="customer_id">Customer</label>
+                            <select name="customer_id" class="form-control o_select2" required="1">
+                                <t t-foreach="customers" t-as="customer">
+                                    <option t-att-value="customer.id" t-esc="customer.name"/>
+                                </t>
+                            </select>
+                        </div>
+                    </div>
+                    <br/>
+
+                    <!-- Order Lines Section -->
+                    <div class="table-responsive">
+                        <table class="table" id="order-lines-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40%;">Product</th>
+                                    <th style="width: 10%;">Quantity</th>
+                                    <th style="width: 15%;">Price Unit</th>
+                                    <th style="width: 15%; text-align: right;">Total</th>
+                                    <th style="width: 5%;"> </th>
+                                </tr>
+                            </thead>
+                            <tbody id="order-lines-container">
+                                <tr class="order-line">
+                                    <td>
+                                        <select name="product_id[]" class="form-control o_select2" required="1">
+                                            <t t-foreach="products" t-as="product">
+                                                <option t-att-value="product.id" t-esc="product.display_name"/>
+                                            </t>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="number" name="qty[]" class="form-control qty-input" required="1" min="1"/>
+                                    </td>
+                                    <td>
+                                        <input type="number" name="price_unit[]" class="form-control price-input" required="1" min="0.01" step="0.01"/>
+                                    </td>
+                                    <td class="line-total text-end">0.00</td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-danger btn-sm remove-line">X</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" class="text-end fw-bold">Grand Total:</td>
+                                    <td id="grand-total" class="text-end fw-bold">0.00</td>
+                                    <td> </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <button type="button" id="add-line-btn" class="btn btn-secondary btn-sm">+ Add Line</button>
+                    </div>
+
+
+<!--                    <div class="col-md-4 mt-3">-->
+<!--                        <label for="team_id">Sales Team</label>-->
+<!--                        <select name="team_id" class="form-control">-->
+<!--                            <t t-foreach="teams" t-as="team">-->
+<!--                                <option t-att-value="team.id" t-esc="team.name"/>-->
+<!--                            </t>-->
+<!--                        </select>-->
+<!--                    </div>-->
+                    <div class="col-md-12 mt-3">
+                        <button type="submit" class="btn btn-primary mt-3">Place Order</button>
+                        <p> </p>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+</odoo>
